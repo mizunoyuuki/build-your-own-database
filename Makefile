@@ -1,7 +1,14 @@
-CC=gcc
+db: db.c
+	gcc db.c -o db
 
-db: main.c
-	$(CC) -o db main.c
+run: db
+	./db mydb.db
 
 clean:
-	rm -rf db
+	rm -f db *.db
+
+test: db
+	bundle exec rspec
+
+format: *.c
+	clang-format -style=Google -i *.c
