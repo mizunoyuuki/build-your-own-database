@@ -1,0 +1,21 @@
+FilterrIteratorが持つbaseとsrcは、役割が全く違う「二種類のイテレータ」
+
+struct FilterIterator {
+	Iterator base;  // 1.自分自身をIteratorとして見せるためのIterator型的な
+	Iterator* src;	// 2.値を取ってくる元となる上流のIterator
+	bool (*pred)(long long);
+};
+
+1. base
+FilterIteratorを外部(main)からみた時、「これもIteratorの一種として扱いたい」ために必要
+&f.baseをIterator*として渡せば、呼び出し側は中身がFilterIteratorだとしたらなくても、it->next(it, &x)と呼べる。
+
+2. src
+FIlterIterator自体はフィボナッチ数を生成する能力を持っていない。
+「どこか別のIteratorから値をもらって、条件に会うものだけ通す」という**中契約**だから
+
+srcは、「値を取ってくる元のIterator」へのポインタ、filter_nextの中でit->src->next(it->src, &x)と呼ぶことで、実際の値の生成をまるとごと
+srcに移譲している。
+
+なぜsrcは「値」ではなく「ポインタ」でなければならないか
+ここが今回のパターン最大の急所です。もしIterator src;　として持ってしまうと、filter_iterに渡されたfib.baseがコピーされて格納される。
